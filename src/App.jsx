@@ -432,6 +432,7 @@ async function fetchCropData(userContent, location) {
     }),
   });
   const data   = await res.json();
+  if (!res.ok) throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
   const text   = data.content?.map(b => b.text || "").join("") || "";
   const parsed = JSON.parse(text.replace(/```json?|```/g, "").trim());
   return parsed.map((c, i) => ({
@@ -463,7 +464,7 @@ function AIExpander({ onAdd, existingNames, location }) {
     try {
       const crops = await fetchCropData(`以下の作物を1種類だけ返してください（必ず1要素の配列で）:\n「${name}」`, location);
       setPreview(crops);
-    } catch(e) { setStatus("❌ 生成失敗。再試行してください。"); }
+        } catch(e) { setStatus("❌ 生成失敗：" + (e && e.message ? e.message : "不明なエラー")); }
     setLoading(false);
   };
 
@@ -476,7 +477,7 @@ function AIExpander({ onAdd, existingNames, location }) {
       const newOnes = crops.filter(c => !isDup(c.name));
       if (newOnes.length === 0) { setStatus("⚠️ 該当する新しい作物が見つかりませんでした"); setLoading(false); return; }
       setPreview(newOnes);
-    } catch(e) { setStatus("❌ 生成失敗。再試行してください。"); }
+        } catch(e) { setStatus("❌ 生成失敗：" + (e && e.message ? e.message : "不明なエラー")); }
     setLoading(false);
   };
 
