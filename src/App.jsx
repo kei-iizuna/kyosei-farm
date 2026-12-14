@@ -610,10 +610,14 @@ export default function App() {
   useEffect(() => {
     try {
       const savedLoc   = localStorage.getItem("kyosei_location");
-      const savedCrops = JSON.parse(localStorage.getItem("kyosei_crops") || "[]");
+    const savedCrops = JSON.parse(localStorage.getItem("kyosei_crops") || "[]");
+      const oldCrops   = JSON.parse(localStorage.getItem("kyosei_added_crops") || "[]");
       if (savedLoc) setLocation(JSON.parse(savedLoc));
-      if (Array.isArray(savedCrops) && savedCrops.length > 0) setCrops(savedCrops);
-    } catch(e) {}
+      const merged = Array.isArray(savedCrops) ? [...savedCrops] : [];
+      const names  = new Set(merged.map(c => c.name));
+      if (Array.isArray(oldCrops)) oldCrops.forEach(c => { if (!names.has(c.name)) merged.push(c); });
+      if (merged.length > 0) setCrops(merged);
+      } catch(e) {}
   }, []);
 
   // location保存
